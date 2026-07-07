@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>A Vàng Challenge - Winllen Coffee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     CẤU HÌNH CHO CHỦ QUÁN - chỉ cần sửa 3 dòng dưới đây
+     ============================================================ */
+  :root{
+    --coffee-950:#241209;
+    --coffee-800:#4A2E1C;
+    --coffee-700:#5E3A22;
+    --gold-500:#CFA043;
+    --gold-300:#E8CA85;
+    --cream-100:#F6EFDD;
+    --green-600:#4C7A52;
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    min-height:100dvh;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(207,160,67,0.14), transparent 45%),
+      radial-gradient(circle at 90% 100%, rgba(76,122,82,0.10), transparent 50%),
+      var(--coffee-950);
+    font-family:'Inter', -apple-system, sans-serif;
+    color:var(--cream-100);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+  }
+
+  .app{
+    width:100%;
+    max-width:400px;
+  }
+
+  /* ---------- Stepper: 3 hạt cà phê thay cho 1/2/3 ---------- */
+  .stepper{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    margin-bottom:28px;
+  }
+  .bean-dot{
+    width:22px; height:16px;
+    position:relative;
+  }
+  .bean-dot svg{ width:100%; height:100%; display:block; }
+  .bean-dot .fill{ fill:rgba(246,239,221,0.15); transition:fill .4s ease; }
+  .bean-dot.done .fill{ fill:var(--gold-500); }
+  .bean-dot.active .fill{ fill:var(--gold-300); }
+  .bean-dot .line{ stroke:rgba(36,18,9,0.55); stroke-width:1.4; }
+
+  .screen{ display:none; text-align:center; }
+  .screen.show{ display:block; animation:rise .45s ease; }
+  @keyframes rise{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  .eyebrow{
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    font-size:11px;
+    font-weight:600;
+    color:var(--gold-300);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-size:30px;
+    font-weight:600;
+    line-height:1.18;
+    margin:0 0 10px;
+  }
+  .sub{
+    font-size:14px;
+    color:rgba(246,239,221,0.68);
+    line-height:1.5;
+    margin:0 0 30px;
+  }
+
+  /* ---------- Bean-crack game (giữ nguyên làm điểm nhấn chính) ---------- */
+  .stage{ position:relative; width:172px; height:172px; margin:0 auto 10px; }
+  .bean-btn{
+    all:unset; cursor:pointer; width:100%; height:100%;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .bean-btn:focus-visible svg{ outline:2px solid var(--gold-300); outline-offset:8px; border-radius:50%; }
+  .bean-shell{ transition: transform .6s cubic-bezier(.34,1.56,.64,1), opacity .6s ease; transform-origin:center; }
+  .stage.cracked .bean-shell.left{ transform: translate(-15px,-4px) rotate(-20deg); opacity:0; }
+  .stage.cracked .bean-shell.right{ transform: translate(15px,4px) rotate(20deg); opacity:0; }
+  .glow{ opacity:0; transform:scale(.6); transition: opacity .5s ease .15s, transform .6s cubic-bezier(.34,1.56,.64,1) .15s; }
+  .stage.cracked .glow{ opacity:1; transform:scale(1); }
+  .tap-hint{ font-size:12px; color:rgba(246,239,221,0.5); margin-bottom:34px; }
+
+  /* ---------- Ticket / voucher card ---------- */
+  .ticket{
+    background:var(--cream-100);
+    color:var(--coffee-950);
+    border-radius:14px;
+    padding:22px 20px 20px;
+    margin-bottom:22px;
+    position:relative;
+    text-align:left;
+  }
+  .ticket::before, .ticket::after{
+    content:""; position:absolute; width:20px; height:20px;
+    background:var(--coffee-950); border-radius:50%; top:50%; transform:translateY(-50%);
+  }
+  .ticket::before{ left:-10px; }
+  .ticket::after{ right:-10px; }
+  .ticket .tlabel{
+    font-size:10px; letter-spacing:0.15em; text-transform:uppercase;
+    color:var(--coffee-700); font-weight:700; margin-bottom:6px;
+  }
+  .ticket .tprize{
+    font-family:'Fraunces', serif; font-size:22px; font-weight:600; margin:0 0 14px;
+  }
+  .ticket .divider{ border-top:1.5px dashed rgba(36,18,9,0.25); margin:0 0 14px; }
+  .ticket .tcode{
+    font-family:'JetBrains Mono', monospace; font-weight:700; font-size:22px;
+    letter-spacing:0.12em; color:var(--coffee-800); text-align:center;
+    padding:10px 0;
+  }
+  .copy-btn{
+    all:unset; cursor:pointer; display:block; margin:2px auto 0;
+    font-size:11px; color:var(--coffee-700); text-decoration:underline;
+    text-align:center; width:100%;
+  }
+  .ticket .tnote{ font-size:12px; color:var(--coffee-700); text-align:center; margin-top:8px; }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    all:unset; box-sizing:border-box;
+    display:block; width:100%;
+    text-align:center;
+    padding:14px 20px;
+    border-radius:999px;
+    font-size:15px; font-weight:600;
+    cursor:pointer;
+    margin-bottom:10px;
+  }
+  .btn-primary{ background:var(--gold-500); color:var(--coffee-950); }
+  .btn-primary:focus-visible{ outline:2px solid var(--cream-100); outline-offset:3px; }
+  .btn-ghost{
+    background:transparent; color:rgba(246,239,221,0.75);
+    border:1px solid rgba(246,239,221,0.28);
+  }
+  .btn-ghost:focus-visible{ outline:2px solid var(--gold-300); outline-offset:3px; }
+
+  .field{
+    width:100%;
+    padding:13px 16px;
+    border-radius:12px;
+    border:1px solid rgba(246,239,221,0.25);
+    background:rgba(246,239,221,0.06);
+    color:var(--cream-100);
+    font-size:15px;
+    font-family:'Inter',sans-serif;
+    margin-bottom:12px;
+  }
+  .field::placeholder{ color:rgba(246,239,221,0.4); }
+  .field:focus{ outline:2px solid var(--gold-300); outline-offset:1px; }
+
+  .success-icon{
+    width:56px; height:56px; margin:0 auto 18px;
+    border-radius:50%;
+    background:rgba(76,122,82,0.18);
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .footer{
+    margin-top:30px;
+    font-size:11px; letter-spacing:0.05em;
+    color:rgba(246,239,221,0.32);
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="stepper" id="stepper">
+    <div class="bean-dot active" data-step="1"><svg viewBox="0 0 22 16"><path class="fill" d="M11 0C5 0 1 4 1 8s4 8 10 8 10-4 10-8-4-8-10-8z"/><path class="line" d="M11 0.5V15.5" fill="none"/></svg></div>
+    <div class="bean-dot" data-step="2"><svg viewBox="0 0 22 16"><path class="fill" d="M11 0C5 0 1 4 1 8s4 8 10 8 10-4 10-8-4-8-10-8z"/><path class="line" d="M11 0.5V15.5" fill="none"/></svg></div>
+    <div class="bean-dot" data-step="3"><svg viewBox="0 0 22 16"><path class="fill" d="M11 0C5 0 1 4 1 8s4 8 10 8 10-4 10-8-4-8-10-8z"/><path class="line" d="M11 0.5V15.5" fill="none"/></svg></div>
+  </div>
+
+  <!-- SCREEN 0: Chào mừng -->
+  <section class="screen show" id="screen-0">
+    <div class="eyebrow">Winllen Coffee &times; Cà Phê Vàng A Vàng</div>
+    <h1>A Vàng Challenge</h1>
+    <p class="sub">Bóc một hạt may mắn, nhận quà ngay hôm nay. Mất khoảng 30 giây.</p>
+    <button class="btn btn-primary" id="startBtn">Bắt đầu</button>
+    <div class="footer">THỊNH LIỆT &middot; HOÀNG MAI &middot; HÀ NỘI</div>
+  </section>
+
+  <!-- SCREEN 1: Trò chơi bóc hạt -->
+  <section class="screen" id="screen-1">
+    <div class="eyebrow">Bước 1 / 3</div>
+    <h1 id="gameTitle">Chạm để bóc hạt</h1>
+    <p class="sub" id="gameSub">Mỗi hạt giấu một phần quà khác nhau</p>
+
+    <div class="stage" id="stage">
+      <button class="bean-btn" id="beanBtn" aria-label="Chạm để bóc hạt cà phê may mắn">
+        <svg viewBox="0 0 180 180" width="172" height="172">
+          <circle class="glow" cx="90" cy="90" r="68" fill="none" stroke="#CFA043" stroke-width="2" opacity="0.55"/>
+          <g class="bean-shell left">
+            <path d="M90 32 C57 32 42 60 42 90 C42 119 57 148 90 148 C90 148 79 119 79 90 C79 60 90 32 90 32 Z" fill="#5E3A22" stroke="#241209" stroke-width="2"/>
+          </g>
+          <g class="bean-shell right">
+            <path d="M90 32 C123 32 138 60 138 90 C138 119 123 148 90 148 C90 148 101 119 101 90 C101 60 90 32 90 32 Z" fill="#4A2E1C" stroke="#241209" stroke-width="2"/>
+          </g>
+          <path d="M90 36 C90 36 90 90 90 144" stroke="#241209" stroke-width="3" fill="none" opacity="0.6"/>
+        </svg>
+      </button>
+    </div>
+    <p class="tap-hint" id="tapHint">Chạm vào hạt cà phê ở trên</p>
+
+    <div class="ticket" id="ticket" style="display:none;">
+      <div class="tlabel">Bạn nhận được</div>
+      <div class="tprize" id="prizeName">—</div>
+      <div class="divider"></div>
+      <div class="tcode" id="prizeCode">—</div>
+      <button class="copy-btn" id="copyBtn">Sao chép mã</button>
+    </div>
+    <p class="tnote" id="ticketNote" style="display:none;">Đưa mã này cho nhân viên quầy để đổi quà trong hôm nay</p>
+
+    <button class="btn btn-primary" id="continueBtn" style="display:none; margin-top:18px;">Tiếp tục</button>
+  </section>
+
+  <!-- SCREEN 2: Mời đánh giá Google -->
+  <section class="screen" id="screen-2">
+    <div class="eyebrow">Bước 2 / 3</div>
+    <h1>Thấy A Vàng thế nào?</h1>
+    <p class="sub">Một dòng đánh giá của bạn giúp Winllen được nhiều người biết đến hơn</p>
+    <a class="btn btn-primary" id="reviewBtn" href="#" target="_blank" rel="noopener">Để lại đánh giá trên Google</a>
+    <button class="btn btn-ghost" id="skipReviewBtn">Bỏ qua bước này</button>
+  </section>
+
+  <!-- SCREEN 3: Thành viên Winllen -->
+  <section class="screen" id="screen-3">
+    <div class="eyebrow">Bước 3 / 3</div>
+    <h1>Trở thành Thành viên</h1>
+    <p class="sub">Nhận ưu đãi sinh nhật và tin sản phẩm mới qua Zalo. Không spam, không bắt buộc.</p>
+    <input class="field" id="phoneInput" type="tel" inputmode="numeric" placeholder="Số điện thoại / Zalo" maxlength="12">
+    <button class="btn btn-primary" id="joinBtn">Tham gia</button>
+    <button class="btn btn-ghost" id="skipJoinBtn">Bỏ qua</button>
+  </section>
+
+  <!-- SCREEN 4: Hoàn tất -->
+  <section class="screen" id="screen-4">
+    <div class="success-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 12.5L9.5 18L20 6" stroke="#4C7A52" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h1>Xong rồi!</h1>
+    <p class="sub" id="finalSub">Cảm ơn bạn đã ghé Winllen hôm nay.</p>
+    <div class="ticket">
+      <div class="tlabel">Quà của bạn</div>
+      <div class="tprize" id="finalPrizeName">—</div>
+      <div class="divider"></div>
+      <div class="tcode" id="finalPrizeCode">—</div>
+    </div>
+    <p class="tnote">Đưa mã này cho nhân viên quầy để đổi quà</p>
+    <div class="footer">HẸN GẶP LẠI BẠN &middot; WINLLEN COFFEE</div>
+  </section>
+
+</div>
+
+<script>
+  /* ============================================================
+     CẤU HÌNH - CHỦ QUÁN CHỈNH 2 DÒNG NÀY
+     ============================================================ */
+  // 1) Link đánh giá Google: vào Google Business Profile > Chia sẻ hồ sơ > copy link "Viết đánh giá"
+  const GOOGLE_REVIEW_URL = "https://g.page/r/THAY-BANG-MA-CUA-QUAN/review";
+
+  // 2) Nơi lưu số điện thoại Thành viên: đơn giản nhất là dùng action của 1 Google Form
+  //    (Form > Gửi > Nhúng HTML > lấy link "formResponse"), điền vào đây.
+  //    Nếu để trống, số điện thoại vẫn hiển thị cho nhân viên xem trực tiếp trên máy khách.
+  const MEMBER_FORM_ENDPOINT = ""; // ví dụ: "https://docs.google.com/forms/d/e/xxxx/formResponse"
+  const MEMBER_FORM_FIELD = "entry.123456789"; // ID field số điện thoại trong Google Form
+
+  /* ============================================================ */
+
+  const prizes = [
+    { name: "Free Topping", weight: 30 },
+    { name: "Giảm 10.000đ ly sau", weight: 30 },
+    { name: "A Vàng size mini miễn phí", weight: 20 },
+    { name: "Giảm 20% hoá đơn", weight: 15 },
+    { name: "Voucher đồ uống bất kỳ", weight: 5 },
+  ];
+
+  function pickPrize(){
+    const total = prizes.reduce((s,p)=>s+p.weight,0);
+    let r = Math.random()*total;
+    for(const p of prizes){ if(r < p.weight) return p.name; r -= p.weight; }
+    return prizes[0].name;
+  }
+  function makeCode(){
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let out = "AV-";
+    for(let i=0;i<5;i++) out += chars[Math.floor(Math.random()*chars.length)];
+    return out;
+  }
+
+  let currentPrize = "";
+  let currentCode = "";
+
+  const screens = [0,1,2,3,4].map(i => document.getElementById('screen-'+i));
+  function goTo(i){
+    screens.forEach(s=>s.classList.remove('show'));
+    screens[i].classList.add('show');
+    updateStepper(i);
+  }
+  function updateStepper(i){
+    const map = {1:1, 2:2, 3:3, 4:3};
+    const activeStep = map[i] || 0;
+    document.querySelectorAll('.bean-dot').forEach(dot=>{
+      const step = parseInt(dot.dataset.step,10);
+      dot.classList.toggle('done', step < activeStep);
+      dot.classList.toggle('active', step === activeStep);
+    });
+    document.getElementById('stepper').style.display = (i===0 || i===4) ? 'none' : 'flex';
+  }
+
+  document.getElementById('startBtn').addEventListener('click', ()=> goTo(1));
+
+  const stage = document.getElementById('stage');
+  const beanBtn = document.getElementById('beanBtn');
+  let opened = false;
+  function openBean(){
+    if(opened) return;
+    opened = true;
+    stage.classList.add('cracked');
+    currentPrize = pickPrize();
+    currentCode = makeCode();
+    setTimeout(()=>{
+      document.getElementById('gameTitle').textContent = "Chúc mừng!";
+      document.getElementById('gameSub').style.display = 'none';
+      document.getElementById('tapHint').style.display = 'none';
+      document.getElementById('prizeName').textContent = currentPrize;
+      document.getElementById('prizeCode').textContent = currentCode;
+      document.getElementById('ticket').style.display = 'block';
+      document.getElementById('ticketNote').style.display = 'block';
+      document.getElementById('continueBtn').style.display = 'block';
+    }, 550);
+  }
+  beanBtn.addEventListener('click', openBean);
+  beanBtn.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openBean(); } });
+
+  document.getElementById('copyBtn').addEventListener('click', ()=>{
+    navigator.clipboard?.writeText(currentCode).then(()=>{
+      const btn = document.getElementById('copyBtn');
+      const old = btn.textContent;
+      btn.textContent = "Đã sao chép";
+      setTimeout(()=> btn.textContent = old, 1500);
+    });
+  });
+
+  document.getElementById('continueBtn').addEventListener('click', ()=>{
+    document.getElementById('reviewBtn').href = GOOGLE_REVIEW_URL;
+    goTo(2);
+  });
+
+  document.getElementById('reviewBtn').addEventListener('click', ()=>{
+    setTimeout(()=> finishFlow(), 400);
+  });
+  document.getElementById('skipReviewBtn').addEventListener('click', ()=> goTo(3));
+
+  function submitMember(phone){
+    if(!MEMBER_FORM_ENDPOINT || !phone) return;
+    const url = MEMBER_FORM_ENDPOINT + "?" + MEMBER_FORM_FIELD + "=" + encodeURIComponent(phone);
+    fetch(url, { mode: "no-cors" }).catch(()=>{});
+  }
+
+  document.getElementById('joinBtn').addEventListener('click', ()=>{
+    const phone = document.getElementById('phoneInput').value.trim();
+    submitMember(phone);
+    goTo(4);
+  });
+  document.getElementById('skipJoinBtn').addEventListener('click', ()=> goTo(4));
+
+  function finishFlow(){
+    document.getElementById('finalPrizeName').textContent = currentPrize;
+    document.getElementById('finalPrizeCode').textContent = currentCode;
+    goTo(4);
+  }
+  // nếu người dùng bấm review rồi quay lại tab, tự hiển thị màn hình thành viên
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState === 'visible' && screens[2].classList.contains('show')){
+      goTo(3);
+    }
+  });
+</script>
+</body>
+</html>
